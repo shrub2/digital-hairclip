@@ -1,0 +1,8 @@
+[package]
+name = "screens"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+embedded-graphics = "0.8.2"
+u8g2-fonts = "0.9.1"

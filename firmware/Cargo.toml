@@ -33,6 +33,7 @@ mipidsi = "0.10.0"
 embedded-graphics = "0.8.2"
 profont = "0.7.0"
 u8g2-fonts = "0.9.1"
+screens = { version = "0.1.0", path = "../screens" }
 
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html

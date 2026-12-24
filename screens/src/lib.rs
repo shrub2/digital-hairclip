@@ -1,3 +1,4 @@
+#![no_std]
 use embedded_graphics::{pixelcolor::{Rgb565, WebColors}, prelude::*};
 use u8g2_fonts::{fonts, types::{FontColor, VerticalPosition}, FontRenderer};
 

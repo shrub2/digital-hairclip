@@ -11,7 +11,8 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
-use digital_hairclip::{button::Button, screens::Carousel};
+use digital_hairclip::button::Button;
+use screens::Carousel;
 
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
