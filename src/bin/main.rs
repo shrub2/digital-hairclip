@@ -11,16 +11,11 @@
 )]
 #![deny(clippy::large_stack_frames)]
 
+use digital_hairclip::{button::Button, screens::Carousel};
+
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::main;
-use log::info;
-
-use embedded_graphics::{
-    pixelcolor::Rgb565,
-    prelude::*,
-    pixelcolor::WebColors,
-};
 use esp_hal::delay::Delay;
 use esp_hal::gpio::{Input, InputConfig, Level, Output, OutputConfig, Pull};
 use mipidsi::{
@@ -29,13 +24,7 @@ use mipidsi::{
     options::{ColorInversion, Orientation, Rotation},
     Builder,
 };
-use u8g2_fonts::{fonts, types::{FontColor, VerticalPosition}, FontRenderer};
 
-#[derive(PartialEq, Clone, Copy)]
-enum Mood {
-    Happy,
-    Hangry,
-}
 
 // This creates a default app-descriptor required by the esp-idf bootloader.
 // For more information see: <https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/app_image_format.html#application-description>
@@ -89,61 +78,18 @@ fn main() -> ! {
         .unwrap();
     
     let input = InputConfig::default().with_pull(Pull::Up);
-    let left = Input::new(p.GPIO0, input);
-    let right = Input::new(p.GPIO14, input);
+    let mut left = Button::new(Input::new(p.GPIO0, input));
+    let mut right = Button::new(Input::new(p.GPIO14, input));
+    let mut carousel = Carousel::new();
     
-    let mut bg = Rgb565::CSS_LIME_GREEN;
-    display.clear(bg).unwrap();
-    let font = FontRenderer::new::<fonts::u8g2_font_spleen32x64_mr>();
-
-    let mut message = "Happy :> ";
-    let mut mood = Mood::Happy;
-    let mut drawn = mood; 
-
-    let mut x = 0;
-
     loop {
-
-        if left.is_low() {
-            mood = Mood::Happy;
-        } else if right.is_low() {
-            mood = Mood::Hangry;
+        if left.pressed() {
+            carousel.previous();
         }
-
-        if mood != drawn {
-            drawn = mood;
-
-            message = match mood {
-                Mood::Happy => "Happy :> ",
-                Mood::Hangry => "Hangry :< ",
-            };
-            info!("switched to {}", message);
-
-            bg = match mood {
-                Mood::Happy => Rgb565::CSS_LIME_GREEN,
-                Mood::Hangry => Rgb565::CSS_HOT_PINK,
-            };
-            display.clear(bg).unwrap();
+        if right.pressed() {
+            carousel.next();
         }
-
-        let dims = font
-            .render(
-                message,
-                Point::new(x, 85),
-                VerticalPosition::Center,
-                FontColor::WithBackground {
-                    fg: Rgb565::BLACK,
-                    bg,
-                },
-                &mut display,
-            )
-            .unwrap();
-
-        x -= 3;
-        if x < -dims.advance.x {
-            x = 320;
-        }
-
+        carousel.tick(&mut display);
         delay.delay_millis(20);
     }
 

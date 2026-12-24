@@ -7,7 +7,7 @@ Rust code for [LilyGo T-Display S3](https://lilygo.cc/en-us/products/t-display-s
 To-Do:
 - [ ] Fine-tune font and animation
 - [ ] Add more different display screens (moods, pictures, etc.)
-- [ ] Refactor/Optimize the code
+- [x] Refactor/Optimize the code
 - [ ] Create a separate application for customizing the display
 
 ---
